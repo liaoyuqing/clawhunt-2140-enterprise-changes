@@ -16,6 +16,11 @@ AC3 | 全部勾选时的 reason | null | 入参 reason 为 null，accepted_field
 边界 | 全部驳回原因 8 字 | 可提交并传原因 | rejectChange 收到 reason=资料不全，请补充产权证明、version=3 | src/components/ChangeDrawer.test.tsx
 边界 | 无 enterprise_change.review 权限 | 只读 | 抽屉内 4 个勾选框全部 disabled，确认通过/全部驳回 disabled，显示只读横幅；列表页显示「只读」标签 | src/components/ChangeDrawer.test.tsx; src/pages/EnterpriseChangesPage.test.tsx
 边界 | 409 刷新后版本前进 | 刷新按钮重新拉详情，版本从 v3 变为 v4 | 下载详情后断言「单据版本：v4」出现，getChange 以单据 id 调用 1 次 | src/components/ChangeDrawer.test.tsx
+边界 | 取消勾选后只输入空格 | 仍不可用 | 断言按钮 disabled，提示「取消勾选字段时必须填写原因」 | src/components/ChangeDrawer.test.tsx
+边界 | 全部字段取消勾选 | 禁止提交，改用全部驳回 | 取消后按钮禁用并提示原因必填；填入原因后提示「至少要采纳一个字段才能确认通过」，仍禁用 | src/components/ChangeDrawer.test.tsx
+边界 | accepted_fields 排列顺序 | 按字段定义顺序 | 先取消「营业执照」再取消「企业简称」，入参为 [registered_address, business_scope] | src/components/ChangeDrawer.test.tsx
+边界 | 图片字段只有一侧有值 | 显示未上传提示 | 只渲染 1 张图，另一侧显示「未上传」与「申请值 · 空」 | src/components/FieldDiff.test.tsx
+边界 | 当前值与申请值完全相同 | 无任何高亮标记 | 文本无 seg--added/seg--removed，标签无 tag-chip--added/--removed | src/components/FieldDiff.test.tsx
 回归 | 类型检查 | 退出码 0 | npx tsc --noEmit 退出码 0 | 命令输出
 回归 | 单元与组件测试 | 全部通过 | 4 个测试文件 24 个用例全部通过，退出码 0 | 命令输出
 回归 | 生产构建 | 退出码 0 | npx vite build 退出码 0，产物 dist/index.html + assets | 命令输出

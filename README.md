@@ -21,11 +21,11 @@ React + TypeScript + TDesign 实现的「企业资料变更确认」页面，覆
 npm install          # 安装依赖
 npm run dev          # 本地开发服务，默认端口 5173
 npm run typecheck    # tsc --noEmit 类型检查
-npm run test         # vitest run，24 个用例
+npm run test         # vitest run，29 个用例
 npm run build        # 类型检查 + 生产构建，产物在 dist/
 ```
 
-预期输出：`npm run test` 结束时打印 `Test Files 4 passed (4)` 与 `Tests 24 passed (24)`；`npm run build` 打印 `built in ...` 并以退出码 0 结束。
+预期输出：`npm run test` 结束时打印 `Test Files 5 passed (5)` 与 `Tests 29 passed (29)`；`npm run build` 打印 `built in ...` 并以退出码 0 结束。
 
 只读态演示：访问页面时追加查询参数 `?role=viewer`，即以「无 `enterprise_change.review` 权限」的员工身份打开，页面与抽屉全部降级为只读。
 
@@ -91,7 +91,8 @@ public/assets/            虚构营业执照示例图
 | --- | --- | --- |
 | `src/utils/diff.test.ts` | 6 | 字符级差异、标签差异、空值与完全相同的边界 |
 | `src/utils/filter.test.ts` | 5 | 状态 / 关键字 / 时间区间筛选与状态计数 |
-| `src/components/ChangeDrawer.test.tsx` | 7 | 默认全选与三类差异渲染、取消勾选必填原因（确认按钮不可用）、accepted_fields 与勾选一致、全选时 reason 为 null、409 弹窗与刷新、驳回 5-200 字、只读 |
+| `src/components/ChangeDrawer.test.tsx` | 10 | 默认全选与三类差异渲染、取消勾选必填原因（确认按钮不可用）、accepted_fields 与勾选一致、全选时 reason 为 null、409 弹窗与刷新、驳回 5-200 字、只读 |
+| `src/components/FieldDiff.test.tsx` | 2 | 图片只有一侧、当前值与申请值完全相同时不高亮 |
 | `src/pages/EnterpriseChangesPage.test.tsx` | 6 | 五个 Tabs 与五列、Tab 切换、关键字筛选、打开抽屉、只读页、加载失败 |
 
 ## 取证

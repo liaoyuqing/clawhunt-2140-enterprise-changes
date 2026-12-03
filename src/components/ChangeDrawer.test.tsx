@@ -194,4 +194,48 @@ describe('变更详情抽屉', () => {
     expect(screen.getByTestId('approve-hint')).toHaveTextContent('只读模式');
     expect(approveChange).not.toHaveBeenCalled();
   });
+
+  it('边界：取消勾选后只输入空格仍不可用（原因按去空格后计长）', async () => {
+    const user = userEvent.setup();
+    render(<Harness api={api} readonly={false} />);
+
+    await user.click(await screen.findByRole('checkbox', { name: '注册地址' }));
+    await user.type(reasonBox(), '    ');
+    expect(screen.getByRole('button', { name: '确认通过' })).toBeDisabled();
+    expect(screen.getByTestId('reason-state')).toHaveTextContent('取消勾选字段时必须填写原因');
+  });
+
+  it('边界：全部取消勾选时禁止提交，提示改用全部驳回', async () => {
+    const user = userEvent.setup();
+    render(<Harness api={api} readonly={false} />);
+
+    const boxes = await screen.findAllByRole('checkbox');
+    for (const box of boxes) {
+      await user.click(box);
+    }
+    boxes.forEach((box) => expect(box).not.toBeChecked());
+    expect(screen.getByRole('button', { name: '确认通过' })).toBeDisabled();
+    expect(screen.getByTestId('reason-state')).toHaveTextContent('取消勾选字段时必须填写原因');
+
+    await user.type(reasonBox(), '四项资料均需重新核对');
+    expect(screen.getByRole('button', { name: '确认通过' })).toBeDisabled();
+    expect(screen.getByTestId('approve-hint')).toHaveTextContent('至少要采纳一个字段');
+  });
+
+  it('边界：accepted_fields 按字段定义顺序排列，与点击顺序无关', async () => {
+    const user = userEvent.setup();
+    render(<Harness api={api} readonly={false} />);
+
+    await user.click(await screen.findByRole('checkbox', { name: '营业执照' }));
+    await user.click(screen.getByRole('checkbox', { name: '企业简称' }));
+    await user.type(reasonBox(), '证照名称待换发');
+    await user.click(screen.getByRole('button', { name: '确认通过' }));
+    await waitFor(() => expect(approveChange).toHaveBeenCalledTimes(1));
+
+    expect(approveChange).toHaveBeenCalledWith(SAMPLE_DETAIL.id, {
+      accepted_fields: ['registered_address', 'business_scope'],
+      reason: '证照名称待换发',
+      version: 3
+    });
+  });
 });
