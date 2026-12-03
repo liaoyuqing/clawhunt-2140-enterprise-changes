@@ -22,44 +22,64 @@ export interface CharDiffResult {
   after: DiffSegment[];
 }
 
-/** 以最长公共子序列做字符级比较，before 侧标出被删除的字符，after 侧标出新增的字符。 */
+/**
+ * 字符级比较：先剥离公共前缀与公共后缀（这部分一律判为 same），再对剩余中段做最长公共子序列比较。
+ * 这样只高亮真正发生变化的那几个字符，不会把两边相同的片段标成新增或删除。
+ */
 export function diffChars(before: string, after: string): CharDiffResult {
   const a = Array.from(before);
   const b = Array.from(after);
-  const m = a.length;
-  const n = b.length;
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head += 1;
+  let tail = 0;
+  while (
+    tail < a.length - head &&
+    tail < b.length - head &&
+    a[a.length - 1 - tail] === b[b.length - 1 - tail]
+  ) tail += 1;
+
+  const beforeSegments: DiffSegment[] = [];
+  const afterSegments: DiffSegment[] = [];
+  push(beforeSegments, 'same', a.slice(0, head).join(''));
+  push(afterSegments, 'same', b.slice(0, head).join(''));
+
+  const midA = a.slice(head, a.length - tail);
+  const midB = b.slice(head, b.length - tail);
+  const m = midA.length;
+  const n = midB.length;
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i -= 1) {
     for (let j = n - 1; j >= 0; j -= 1) {
-      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = midA[i] === midB[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
-  const beforeSegments: DiffSegment[] = [];
-  const afterSegments: DiffSegment[] = [];
   let i = 0;
   let j = 0;
   while (i < m && j < n) {
-    if (a[i] === b[j]) {
-      push(beforeSegments, 'same', a[i]);
-      push(afterSegments, 'same', b[j]);
+    if (midA[i] === midB[j]) {
+      push(beforeSegments, 'same', midA[i]);
+      push(afterSegments, 'same', midB[j]);
       i += 1;
       j += 1;
     } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      push(beforeSegments, 'removed', a[i]);
+      push(beforeSegments, 'removed', midA[i]);
       i += 1;
     } else {
-      push(afterSegments, 'added', b[j]);
+      push(afterSegments, 'added', midB[j]);
       j += 1;
     }
   }
   while (i < m) {
-    push(beforeSegments, 'removed', a[i]);
+    push(beforeSegments, 'removed', midA[i]);
     i += 1;
   }
   while (j < n) {
-    push(afterSegments, 'added', b[j]);
+    push(afterSegments, 'added', midB[j]);
     j += 1;
   }
+
+  push(beforeSegments, 'same', a.slice(a.length - tail).join(''));
+  push(afterSegments, 'same', b.slice(b.length - tail).join(''));
   return { before: beforeSegments, after: afterSegments };
 }
 
