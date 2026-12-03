@@ -1,0 +1,22 @@
+# 验收状态与实测值（列：AC | 状态项 | 期望 | 实测 | 证据文件）
+# 截图均由 Playwright 对本地开发服务实拍，尺寸 1440 宽；测试与命令实测值来自本机复跑。
+AC | 状态项 | 期望 | 实测 | 证据文件
+AC1 | 列表页状态 Tabs | 5 个 Tab：待确认/已通过/部分通过/已驳回/已撤回 | 5 个 Tab 全部渲染，默认选中待确认，命中 4 条待确认单 | docs/evidence/ac1-list.png
+AC1 | 列表五列与筛选 | 列为 企业简称/提交人/修改字段数/提交时间/状态；可按企业名称与提交时间筛选 | 五列标题与内容齐全；筛选条含企业名称输入框、提交时间起止日期框与重置按钮 | docs/evidence/ac1-list.png
+AC1 | 文本字段字符级差异 | 删除字符标红、新增字符标绿 | 注册地址 当前值「路」标红带删除线，申请值「街」标绿带下划线；企业简称 申请值新增「装备」标绿 | docs/evidence/ac1-drawer-diff.png
+AC1 | 标签字段新增移除 | 新增绿色、移除红色 | 经营范围标签「精密铸造」绿色新增；资质标签「职业健康体系」红色移除 | docs/evidence/ac1-drawer-diff.png
+AC1 | 图片字段并排 | 新旧图片左右并排 | 左「营业执照-变更前」、右「营业执照-变更后」，各带说明文字 | docs/evidence/ac1-drawer-diff.png
+AC1 | 取消勾选后要求原因 | 原因空时确认按钮不可用 | 资质标签取消勾选后显示「未采纳」，红字提示「取消勾选字段时必须填写原因」，确认通过按钮置灰 | docs/evidence/ac1-reason-required.png
+AC1 | 409 冲突提示 | 弹窗「企业资料已被其他人修改，请刷新后重新确认」并带刷新按钮 | 弹窗标题「企业资料已变更」，正文文案一致并附「当前单据版本 v1，服务端返回 409 STALE_CHANGE」，按钮为 稍后处理/刷新 | docs/evidence/ac1-conflict-409.png
+AC2 | 取消勾选一个字段且原因为空 | 确认按钮不可用 | vitest 断言 getByRole(button, 确认通过).toBeDisabled() 通过，提示文案命中「取消勾选字段时必须填写原因」 | src/components/ChangeDrawer.test.tsx
+AC2 | 补填原因后 / 清空原因后 | 可用 / 再次不可用 | 同一用例内先 toBeEnabled 再 toBeDisabled，均通过 | src/components/ChangeDrawer.test.tsx
+AC3 | accepted_fields 与勾选一致 | 接口入参 accepted_fields 等于勾选字段 key 列表 | 取消勾选「经营范围标签」后入参为 [short_name, registered_address, business_license]，与 DOM 勾选结果逐项相等 | src/components/ChangeDrawer.test.tsx
+AC3 | 全部勾选时的 reason | null | 入参 reason 为 null，accepted_fields 为 4 个字段全量 | src/components/ChangeDrawer.test.tsx
+边界 | 全部驳回原因 4 字 | 不可提交 | 按钮 disabled，提示「驳回原因至少 5 个字」 | src/components/ChangeDrawer.test.tsx
+边界 | 全部驳回原因 8 字 | 可提交并传原因 | rejectChange 收到 reason=资料不全，请补充产权证明、version=3 | src/components/ChangeDrawer.test.tsx
+边界 | 无 enterprise_change.review 权限 | 只读 | 抽屉内 4 个勾选框全部 disabled，确认通过/全部驳回 disabled，显示只读横幅；列表页显示「只读」标签 | src/components/ChangeDrawer.test.tsx; src/pages/EnterpriseChangesPage.test.tsx
+边界 | 409 刷新后版本前进 | 刷新按钮重新拉详情，版本从 v3 变为 v4 | 下载详情后断言「单据版本：v4」出现，getChange 以单据 id 调用 1 次 | src/components/ChangeDrawer.test.tsx
+回归 | 类型检查 | 退出码 0 | npx tsc --noEmit 退出码 0 | 命令输出
+回归 | 单元与组件测试 | 全部通过 | 4 个测试文件 24 个用例全部通过，退出码 0 | 命令输出
+回归 | 生产构建 | 退出码 0 | npx vite build 退出码 0，产物 dist/index.html + assets | 命令输出
+回归 | 列表加载失败 | 展示错误提示而非空表 | mock 拒绝后页面出现 role=alert 且文案为「网络异常」 | src/pages/EnterpriseChangesPage.test.tsx
