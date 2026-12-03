@@ -22,6 +22,6 @@ AC3 | 全部勾选时的 reason | null | 入参 reason 为 null，accepted_field
 边界 | 图片字段只有一侧有值 | 显示未上传提示 | 只渲染 1 张图，另一侧显示「未上传」与「申请值 · 空」 | src/components/FieldDiff.test.tsx
 边界 | 当前值与申请值完全相同 | 无任何高亮标记 | 文本无 seg--added/seg--removed，标签无 tag-chip--added/--removed | src/components/FieldDiff.test.tsx
 回归 | 类型检查 | 退出码 0 | npx tsc --noEmit 退出码 0 | 命令输出
-回归 | 单元与组件测试 | 全部通过 | 4 个测试文件 24 个用例全部通过，退出码 0 | 命令输出
+回归 | 单元与组件测试 | 全部通过 | 5 个测试文件 29 个用例全部通过，退出码 0 | 命令输出
 回归 | 生产构建 | 退出码 0 | npx vite build 退出码 0，产物 dist/index.html + assets | 命令输出
 回归 | 列表加载失败 | 展示错误提示而非空表 | mock 拒绝后页面出现 role=alert 且文案为「网络异常」 | src/pages/EnterpriseChangesPage.test.tsx
