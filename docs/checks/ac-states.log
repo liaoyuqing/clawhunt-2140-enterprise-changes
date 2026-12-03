@@ -1,9 +1,10 @@
 # 验收状态与实测值（列：AC | 状态项 | 期望 | 实测 | 证据文件）
-# 截图均由 Playwright 对本地开发服务实拍，尺寸 1440 宽；测试与命令实测值来自本机复跑。
+# 截图均由 Playwright 对本地生产构建（dist/，经仓库自带静态服务器托管）实拍，尺寸 1440 宽；测试与命令实测值来自本机复跑。
 AC | 状态项 | 期望 | 实测 | 证据文件
 AC1 | 列表页状态 Tabs | 5 个 Tab：待确认/已通过/部分通过/已驳回/已撤回 | 5 个 Tab 全部渲染，默认选中待确认，命中 4 条待确认单 | docs/evidence/ac1-list.png
 AC1 | 列表五列与筛选 | 列为 企业简称/提交人/修改字段数/提交时间/状态；可按企业名称与提交时间筛选 | 五列标题与内容齐全；筛选条含企业名称输入框、提交时间起止日期框与重置按钮 | docs/evidence/ac1-list.png
 AC1 | 文本字段字符级差异 | 删除字符标红、新增字符标绿 | 注册地址 当前值「路」标红带删除线，申请值「街」标绿带下划线；企业简称 申请值新增「装备」标绿 | docs/evidence/ac1-drawer-diff.png
+AC1 | 文本公共前后缀不误标 | 两边相同的字符不加任何标记 | 注册地址两侧「云杉」「88 号 A 座」均无红绿标记，仅「路 / 街」与新增的「3 层 302 室」着色 | docs/evidence/ac1-drawer-diff.png
 AC1 | 标签字段新增移除 | 新增绿色、移除红色 | 经营范围标签「精密铸造」绿色新增；资质标签「职业健康体系」红色移除 | docs/evidence/ac1-drawer-diff.png
 AC1 | 图片字段并排 | 新旧图片左右并排 | 左「营业执照-变更前」、右「营业执照-变更后」，各带说明文字 | docs/evidence/ac1-drawer-diff.png
 AC1 | 取消勾选后要求原因 | 原因空时确认按钮不可用 | 资质标签取消勾选后显示「未采纳」，红字提示「取消勾选字段时必须填写原因」，确认通过按钮置灰 | docs/evidence/ac1-reason-required.png
@@ -22,6 +23,6 @@ AC3 | 全部勾选时的 reason | null | 入参 reason 为 null，accepted_field
 边界 | 图片字段只有一侧有值 | 显示未上传提示 | 只渲染 1 张图，另一侧显示「未上传」与「申请值 · 空」 | src/components/FieldDiff.test.tsx
 边界 | 当前值与申请值完全相同 | 无任何高亮标记 | 文本无 seg--added/seg--removed，标签无 tag-chip--added/--removed | src/components/FieldDiff.test.tsx
 回归 | 类型检查 | 退出码 0 | npx tsc --noEmit 退出码 0 | 命令输出
-回归 | 单元与组件测试 | 全部通过 | 5 个测试文件 29 个用例全部通过，退出码 0 | 命令输出
+回归 | 单元与组件测试 | 全部通过 | 5 个测试文件 30 个用例全部通过，退出码 0 | 命令输出
 回归 | 生产构建 | 退出码 0 | npx vite build 退出码 0，产物 dist/index.html + assets | 命令输出
 回归 | 列表加载失败 | 展示错误提示而非空表 | mock 拒绝后页面出现 role=alert 且文案为「网络异常」 | src/pages/EnterpriseChangesPage.test.tsx

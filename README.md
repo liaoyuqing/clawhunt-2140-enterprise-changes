@@ -12,6 +12,7 @@ React + TypeScript + TDesign 实现的「企业资料变更确认」页面，覆
 | 组件库 | TDesign React 1.19（含 tdesign-icons-react） |
 | 构建 | Vite 6 |
 | 测试 | Vitest 3 + @testing-library/react + jsdom |
+| 截图取证 | Playwright（devDependency，仅重拍验收截图时使用） |
 
 运行时无外部服务依赖：接口全部走内存 mock（`src/api/reviewApi.ts`），不发起任何网络请求，不引入向境外发送数据的第三方 SDK。
 
@@ -21,11 +22,13 @@ React + TypeScript + TDesign 实现的「企业资料变更确认」页面，覆
 npm install          # 安装依赖
 npm run dev          # 本地开发服务，默认端口 5173
 npm run typecheck    # tsc --noEmit 类型检查
-npm run test         # vitest run，29 个用例
+npm run test         # vitest run，30 个用例
 npm run build        # 类型检查 + 生产构建，产物在 dist/
 ```
 
-预期输出：`npm run test` 结束时打印 `Test Files 5 passed (5)` 与 `Tests 29 passed (29)`；`npm run build` 打印 `built in ...` 并以退出码 0 结束。
+预期输出：`npm run test` 结束时打印 `Test Files 5 passed (5)` 与 `Tests 30 passed (30)`；`npm run build` 打印 `built in ...` 并以退出码 0 结束。
+
+重拍验收截图：`npm run build && npm run evidence`（脚本自带零依赖静态服务器读取 `dist/`，用 Playwright 驱动 Chromium 截四张图，首次需 `npx playwright install chromium`）。
 
 只读态演示：访问页面时追加查询参数 `?role=viewer`，即以「无 `enterprise_change.review` 权限」的员工身份打开，页面与抽屉全部降级为只读。
 
@@ -62,6 +65,7 @@ src/
 docs/evidence/            四张验收截图
 docs/checks/ac-states.log 验收状态与实测值
 scripts/capture-evidence.mjs 截图取证脚本
+scripts/serve-dist.mjs   零依赖静态服务器（截图脚本用它托管 dist/）
 public/assets/            虚构营业执照示例图
 ```
 
@@ -89,7 +93,7 @@ public/assets/            虚构营业执照示例图
 
 | 文件 | 用例数 | 覆盖点 |
 | --- | --- | --- |
-| `src/utils/diff.test.ts` | 6 | 字符级差异、标签差异、空值与完全相同的边界 |
+| `src/utils/diff.test.ts` | 7 | 字符级差异、标签差异、公共前后缀不误标、空值与完全相同的边界 |
 | `src/utils/filter.test.ts` | 5 | 状态 / 关键字 / 时间区间筛选与状态计数 |
 | `src/components/ChangeDrawer.test.tsx` | 10 | 默认全选与三类差异渲染、取消勾选必填原因（确认按钮不可用）、accepted_fields 与勾选一致、全选时 reason 为 null、409 弹窗与刷新、驳回 5-200 字、只读 |
 | `src/components/FieldDiff.test.tsx` | 2 | 图片只有一侧、当前值与申请值完全相同时不高亮 |
@@ -97,7 +101,7 @@ public/assets/            虚构营业执照示例图
 
 ## 取证
 
-`docs/evidence/` 下四张真实浏览器截图，由 `scripts/capture-evidence.mjs` 对本地开发服务拍摄：
+`docs/evidence/` 下四张真实浏览器截图，由 `scripts/capture-evidence.mjs` 驱动 Chromium 对本地生产构建（`dist/`，经仓库自带静态服务器托管）拍摄：
 
 | 文件 | 画面 |
 | --- | --- |
@@ -106,6 +110,6 @@ public/assets/            虚构营业执照示例图
 | `ac1-reason-required.png` | 取消勾选「资质标签」后原因为空，确认按钮置灰且提示必填 |
 | `ac1-conflict-409.png` | 409 冲突弹窗与「刷新」按钮 |
 
-截图脚本不属于构建与测试依赖，运行前需自备 Playwright：设置 `PLAYWRIGHT_MODULE` 指向本机 playwright-core 入口，设置 `EVIDENCE_BASE_URL` 指向已启动的开发服务根地址，再执行 `node scripts/capture-evidence.mjs`。
+截图脚本无需任何外部服务：Playwright 是普通 devDependency，`npm run build && npm run evidence` 会自行拉起 `scripts/serve-dist.mjs`（读 `dist/`）再重拍四张图；也可用 `EVIDENCE_BASE_URL` 指向已启动的服务复用同一脚本。
 
 `docs/checks/ac-states.log` 以「AC / 状态项 / 期望 / 实测 / 证据文件」五列记录每个验收状态点的实测值。
